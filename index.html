@@ -190,5 +190,53 @@ msg+=`%0A*Total: ₹${total}*%0A%0A*Customer Name & Address:*%0A[Please type]%0A
 window.open(`https://wa.me/918777892438?text=${msg}`,'_blank');
 }
 </script>
+  <!-- LOGIN / SIGNUP / ADMIN MODALS -->
+<div id="loginModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center;padding:15px"><div style="background:#fff;width:100%;max-width:400px;padding:24px;border-radius:16px;color:#000"><h2>Login - Shiv Shakti Enterprise</h2><input id="loginEmail" placeholder="Email" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px"><input id="loginPass" type="password" placeholder="Password" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px"><button onclick="doLogin()" style="width:100%;padding:12px;background:#1a1a2e;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer">Login</button><button onclick="closeModal('loginModal')" style="width:100%;padding:12px;background:#333;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer;margin-top:7px">Close</button></div></div>
+
+<div id="signupModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center;padding:15px"><div style="background:#fff;width:100%;max-width:400px;padding:24px;border-radius:16px;color:#000"><h2>Sign Up - Free</h2><input id="suName" placeholder="Full Name / Shop Name" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px"><input id="suEmail" placeholder="Email" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px"><input id="suPhone" placeholder="Phone" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px"><input id="suPass" type="password" placeholder="Password" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px"><button onclick="doSignup()" style="width:100%;padding:12px;background:#1a1a2e;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer">Create Account</button><button onclick="closeModal('signupModal')" style="width:100%;padding:12px;background:#333;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer;margin-top:7px">Close</button></div></div>
+
+<div id="adminLoginModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center;padding:15px"><div style="background:#fff;width:100%;max-width:400px;padding:24px;border-radius:16px;color:#000"><h2>🔐 Admin Login</h2><input id="adminEmail" placeholder="Admin Email" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px"><input id="adminPass" type="password" placeholder="Admin Password" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px"><button onclick="doAdminLogin()" style="width:100%;padding:12px;background:#22c55e;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer">Admin Login</button><button onclick="closeModal('adminLoginModal')" style="width:100%;padding:12px;background:#333;color:#fff;border:0;border-radius:10px;font-weight:800;cursor:pointer;margin-top:7px">Close</button></div></div>
+
+<script>
+function openModal(id){document.getElementById(id).style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';}
+function doSignup(){
+  let n=document.getElementById('suName').value,e=document.getElementById('suEmail').value,ph=document.getElementById('suPhone').value,ps=document.getElementById('suPass').value;
+  if(!n||!e||!ps) return alert("Sab bharo - Name, Email, Password");
+  let u=JSON.parse(localStorage.getItem('enterprise_users')||'[]');
+  if(u.find(x=>x.email==e)) return alert("Email pehle se hai, Login karo");
+  u.push({name:n,email:e,phone:ph,pass:ps});localStorage.setItem('enterprise_users',JSON.stringify(u));
+  localStorage.setItem('enterprise_login',JSON.stringify({name:n,email:e,phone:ph}));updateUserUI();closeModal('signupModal');alert("✅ Welcome "+n+"! Shiv Shakti Enterprise Se Jude 👕");
+}
+function doLogin(){
+  let e=document.getElementById('loginEmail').value,ps=document.getElementById('loginPass').value;
+  let u=JSON.parse(localStorage.getItem('enterprise_users')||'[]');
+  let f=u.find(x=>x.email==e&&x.pass==ps);
+  if(f){localStorage.setItem('enterprise_login',JSON.stringify(f));updateUserUI();closeModal('loginModal');alert("Welcome "+f.name+" 👕");return;}
+  if(e=="admin@turbo26.in"&&ps=="admin123"){localStorage.setItem('enterprise_login',JSON.stringify({name:"Admin",email:e}));updateUserUI();closeModal('loginModal');openAdmin();return;}
+  alert("Wrong Email / Password - Pehle Sign Up karo");
+}
+function doAdminLogin(){
+  let e=document.getElementById('adminEmail').value,p=document.getElementById('adminPass').value;
+  if(e=="admin@turbo26.in"&&p=="admin123"){localStorage.setItem('enterprise_login',JSON.stringify({name:"Admin",email:e}));updateUserUI();closeModal('adminLoginModal');openAdmin();}
+  else alert("Wrong Admin Email / Password");
+}
+function logout(){localStorage.removeItem('enterprise_login');updateUserUI();document.getElementById('adminBox').style.display='none';alert("Logged Out");}
+function updateUserUI(){
+  let u=JSON.parse(localStorage.getItem('enterprise_login')||'null');
+  let el=document.getElementById('userName'); if(el) el.innerText=u?"👋 Hi, "+u.name:"";
+  let lb=document.getElementById('logoutBtn'); if(lb) lb.style.display=u?"block":"none";
+}
+function openAdmin(){
+  let user=JSON.parse(localStorage.getItem('enterprise_login')||'null');
+  if(!user||user.email!="admin@turbo26.in"){openModal('adminLoginModal');return;}
+  let u=JSON.parse(localStorage.getItem('enterprise_users')||'[]');
+  document.getElementById('adminBox').style.display='block';
+  document.getElementById('adminInfo').innerHTML="<b>Total Buyers / Users: "+u.length+"</b><br>Business: Shiv Shakti Enterprise - Garments Trading | T-Shirt | Sarees | Imported Jeans";
+  document.getElementById('adminPlayers').innerHTML=u.length?`<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="border-bottom:1px solid #eee;padding:8px;text-align:left">Name / Shop</th><th style="border-bottom:1px solid #eee;padding:8px;text-align:left">Email</th><th style="border-bottom:1px solid #eee;padding:8px;text-align:left">Phone</th></tr>${u.map(x=>`<tr><td style="border-bottom:1px solid #eee;padding:8px">${x.name}</td><td style="border-bottom:1px solid #eee;padding:8px">${x.email}</td><td style="border-bottom:1px solid #eee;padding:8px">${x.phone}</td></tr>`).join('')}</table>`:"<p>Abhi koi Buyer nahi.</p>";
+  document.getElementById('adminBox').scrollIntoView({behavior:'smooth'});
+}
+updateUserUI();
+</script>
 </body>
 </html>
